@@ -1,0 +1,159 @@
+---
+title: "Client Report - What's in a Name?"
+subtitle: "Course DS 250"
+author: "Jordan Johnson"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+import pandas as pd
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+
+## Project Notes
+
+__For Project 1 the answer to each question should include a chart **and** a written response. The years labels on your charts should not include a comma. At least **two** of your charts must include reference marks.__  
+
+```{python}
+# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+
+# Include and execute your code here
+df = pd.read_csv("https://github.com/byuidatascience/data4names/raw/master/data-raw/names_year/names_year.csv")
+```
+
+## QUESTION|TASK 1
+
+__How does your name at your birth year compare to its use historically?__
+
+_type your results and analysis here_
+
+```{python}
+# Include and execute your code here
+# Filter for your name
+my_name = df[df['name'] == 'Jordan']
+ggplot(my_name, aes(x='year', y='Total')) + \
+    geom_line(color='blue') + \
+    geom_vline(xintercept=1997, color='red') + \
+    ggtitle("Popularity of the name Jordan Over Time") + \
+    xlab("Year") + ylab("Number of people being named Jordan")
+
+# When I was born was near the peak of children being named Jordan, probably because of Michael Jordan. There was around 11000 newborns with the same name as me in the same year which is a lot more than what it was before the 1980s
+```
+
+
+## QUESTION|TASK 2
+
+__If you talked to someone named Brittany on the phone, what is your guess of his or her age? What ages would you not guess?__
+
+_type your results and analysis here_
+
+```{python}
+# Include and execute your code here
+britt = df[df['name'] == 'Brittany'].copy()
+peak = britt.loc[britt['Total'].idxmax()]
+
+(
+    ggplot(britt, aes(x='year', y='Total'))
+    + geom_line(color='blue')
+    + geom_vline(xintercept=float(peak['year']), color='red', linetype='dashed')
+    + ggtitle("Popularity of the name Brittany Over Time")
+    + xlab("Year") + ylab("Number of people being named Brittany")
+)
+
+#The answer is 35 because that is how old someone would be if they were born in the first 10 monts of 1900, which is the peak year for babbies being named Brittany.
+
+```
+
+
+## QUESTION|TASK 3
+
+__Mary, Martha, Peter, and Paul are all Christian names. From 1920 - 2000, compare the name usage of each of the four names in a single chart. What trends do you notice?__
+
+_type your results and analysis here_
+
+```{python}
+# Include and execute your code here
+names_subset = df[df['name'].isin(['Mary', 'Martha', 'Peter', 'Paul'])].copy()
+names_subset = names_subset[(names_subset['year'] >= 1920) & (names_subset['year'] <= 2000)]
+(
+    ggplot(names_subset, aes(x='year', y='Total', color='name'))
+    + geom_line()
+    + ggtitle("Popularity of Christian Names (1920–2000)")
+    + xlab("Year")
+    + ylab("Number of Babies Given Each Name")
+    + theme(legend_title=element_blank())
+)
+# I notice that Mary is the most popular followed by paul and then martha and peter kinda fight for 3rd and 4th. This shows that durring the 1950s the scripture names peaked and all but Peter started to dwindle at this point. It is interesting to note that Peter actually increased in popularity over the decade compared to the rest.
+```
+
+
+
+## QUESTION|TASK 4
+
+__Think of a unique name from a famous movie. Plot the usage of that name and see how changes line up with the movie release. Does it look like the movie had an effect on usage?__  
+
+_type your results and analysis here_
+
+```{python}
+# Include and execute your code here
+movie_name = df[df['name'] == 'Elsa']
+
+# Plot the popularity of Elsa over time
+(
+    ggplot(movie_name, aes(x='year', y='Total'))
+    + geom_line(color='blue')
+    + ggtitle("Popularity of the name 'Elsa' and the Release of Frozen (2013)")
+    + xlab("Year")
+    + ylab("Number of babies named Elsa")
+)
+
+#This chart shows that the name Elsa grew drastically when the movie frozen came out. Surprisingly it is less than I expected to see. It got to a peak of just over 1100. which is an increase of 550 percent from 14 years prior
+```
+
+---
+
+## STRETCH QUESTION|TASK 1
+
+__Reproduce the chart Elliot using the data from the `names_year.csv` file.__ 
+
+_type your results and analysis here_
+
+```{python}
+# Include and execute your code here
+elliot = df[df['name'] == 'Elliot']
+
+(
+    ggplot(elliot, aes(x='year', y='Total'))
+    + geom_line(color='blue')
+    + ggtitle("Popularity of the name 'Elliot' Over Time")
+    + xlab("Year")
+    + ylab("Number of babies named Elliot")
+)
+
+#The name Elliot has had a couple spikes over the years. Mainly around 1900. But since then it is just getting more and more popular each year.
+
+```
